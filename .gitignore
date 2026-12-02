@@ -37,6 +37,10 @@ coverage/
 next-env.d.ts
 .vercel/
 
+# Native Mac build products
+.build/
+.swiftpm/
+
 # Python/backend
 __pycache__/
 *.py[cod]

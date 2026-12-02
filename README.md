@@ -1,5 +1,13 @@
 # Interview Doctor
 
+## Native Mac app
+
+The independent SwiftUI app lives in [`macos/`](macos/README.md). Build a native
+macOS 14+ `.app` with `./macos/build-app.sh`. It connects directly to the existing
+FastAPI backend; the Next.js web app remains a separate experience. Enable native
+sign-in by setting `DESKTOP_ACCESS_PASSPHRASE` in `backend/.env` and restarting the
+backend. See the Mac README for setup, authentication, and verification details.
+
 ## Environment configuration
 
 The application reads provider configuration from environment files; no URL

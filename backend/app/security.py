@@ -8,6 +8,7 @@ from fastapi import Depends, Header, HTTPException, Query, status
 from redis.asyncio import Redis
 
 from app.core.redis import get_redis_client
+from app.desktop_auth import validate_desktop_token
 
 BACKEND_API_TOKEN_ENV = "BACKEND_API_TOKEN"
 BACKEND_TOKEN_HEADER = "X-Interview-Doctor-Key"
@@ -19,14 +20,18 @@ DEFAULT_FRONTEND_ORIGINS = "http://localhost:3000"
 
 def require_backend_token(
     token: Annotated[str | None, Header(alias=BACKEND_TOKEN_HEADER)] = None,
+    authorization: Annotated[str | None, Header()] = None,
 ) -> None:
-    """Protect server-to-server HTTP routes with the configured shared token."""
+    """Accept the web server key or a short-lived native installation token."""
     expected = os.getenv(BACKEND_API_TOKEN_ENV)
     if not expected:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Backend access control is not configured.",
         )
+    if authorization and authorization.startswith("Bearer "):
+        if validate_desktop_token(authorization.removeprefix("Bearer ")):
+            return
     if token is None or not hmac.compare_digest(token, expected):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
